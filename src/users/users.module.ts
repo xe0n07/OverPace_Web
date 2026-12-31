@@ -10,5 +10,6 @@ import { User, UsersSchema } from './entities/user.entity.js';
   ],
   controllers: [UsersController],
   providers: [UsersService],
+  exports: [UsersService],
 })
 export class UsersModule {}

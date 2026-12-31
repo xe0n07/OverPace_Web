@@ -12,14 +12,14 @@ export class UsersService {
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>
   ) {}
   async create(createUserDto: CreateUserDto) {
-    const existingUsername = await this.userModel.findOne({username: createUserDto.username})
-    if (existingUsername){
-      throw new BadRequestException ('Username already exists.');
-    }
     const existingEmail = await this.userModel.findOne({email: createUserDto.email});
     if (existingEmail) {
       throw new BadRequestException ('Email already exists');
     }   
+    const existingUsername = await this.userModel.findOne({username: createUserDto.username})
+    if (existingUsername){
+      throw new BadRequestException ('Username already exists.');
+    }
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10); //10 times algorithm runs like sorting number for 10 times. genreally we use 10
     const createdUser = new this.userModel({
       ...createUserDto,
@@ -36,6 +36,10 @@ export class UsersService {
       createdAt: savedUser.createdAt,
       updatedAt: savedUser.updatedAt,
     };
+  }
+
+  findByEmail(email: string) {
+    return this.userModel.findOne({ email }).exec();
   }
 
   findAll() {
